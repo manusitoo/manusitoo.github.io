@@ -1,1 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barbería - Panel Admin</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;margin:0;padding:20px}
+h1{color:#e63946}
+input,select,button{padding:8px;margin:5px 0;width:100%}
+button{background:#e63946;color:white;border:none;cursor:pointer}
+.card{background:#1d1d1d;padding:10px;margin-top:10px;border-radius:6px}
+.hidden{display:none}
+</style>
+</head>
+<body>
 
+<h1>Panel Barbería</h1>
+
+<div id="login">
+<h3>Login Admin</h3>
+<input type="password" id="pass" placeholder="Contraseña">
+<button onclick="login()">Entrar</button>
+</div>
+
+<div id="panel" class="hidden">
+<h3>Nuevo Turno</h3>
+<input id="nombre" placeholder="Nombre cliente">
+<input id="telefono" placeholder="Teléfono WhatsApp">
+<input type="datetime-local" id="fecha">
+<select id="servicio">
+<option>Corte</option>
+<option>Corte+Barba</option>
+<option>Barba</option>
+<option>Otro</option>
+</select>
+<input id="precio" placeholder="Precio">
+<button onclick="guardar()">Guardar Turno</button>
+
+<h3>Turnos</h3>
+<div id="lista"></div>
+</div>
+
+<script>
+const PASSWORD="admin123";
+
+function login(){
+if(document.getElementById("pass").value===PASSWORD){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("panel").classList.remove("hidden");
+mostrar();
+}else{
+alert("Contraseña incorrecta");
+}
+}
+
+function guardar(){
+let turnos=JSON.parse(localStorage.getItem("turnos")||"[]");
+let nuevo={
+nombre:document.getElementById("nombre").value,
+telefono:document.getElementById("telefono").value,
+fecha:document.getElementById("fecha").value,
+servicio:document.getElementById("servicio").value,
+precio:document.getElementById("precio").value,
+estado:"Pendiente"
+};
+turnos.push(nuevo);
+localStorage.setItem("turnos",JSON.stringify(turnos));
+mostrar();
+}
+
+function mostrar(){
+let turnos=JSON.parse(localStorage.getItem("turnos")||"[]");
+let lista=document.getElementById("lista");
+lista.innerHTML="";
+turnos.sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
+turnos.forEach((t,i)=>{
+lista.innerHTML+=`
+<div class="card">
+<b>${t.nombre}</b><br>
+${t.servicio} - $${t.precio}<br>
+${new Date(t.fecha).toLocaleString()}<br>
+Estado: ${t.estado}<br>
+<button onclick="cambiar(${i})">Confirmar</button>
+<button onclick="borrar(${i})">Eliminar</button>
+</div>`;
+});
+}
+
+function cambiar(i){
+let turnos=JSON.parse(localStorage.getItem("turnos"));
+turnos[i].estado="Confirmado";
+localStorage.setItem("turnos",JSON.stringify(turnos));
+mostrar();
+}
+
+function borrar(i){
+let turnos=JSON.parse(localStorage.getItem("turnos"));
+turnos.splice(i,1);
+localStorage.setItem("turnos",JSON.stringify(turnos));
+mostrar();
+}
+
+mostrar();
+</script>
+
+</body>
+</html>
